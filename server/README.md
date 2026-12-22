@@ -1,7 +1,6 @@
 # Musillow Backend
 
-Multi-user recommendation & profile API for Musillow (see
-`../music-discovery-spec.docx`). FastAPI + PostgreSQL, JWT accounts, per-user
+Multi-user recommendation & profile API for Musillow. FastAPI + PostgreSQL, JWT accounts, per-user
 encrypted connectors. Exposed over your **NetBird** overlay — no public reverse
 proxy or TLS termination needed; point the app at the NetBird peer address.
 

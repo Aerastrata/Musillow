@@ -27,9 +27,10 @@ class _AccountAuthScreenState extends State<AccountAuthScreen> {
   @override
   void initState() {
     super.initState();
-    // Prefill the server URL from an existing account, if any.
+    // Prefill the server URL from an existing account, or the last one used.
     final existing = automationState.accounts;
-    if (existing.isNotEmpty) _url.text = existing.first.url;
+    final url = existing.isNotEmpty ? existing.first.url : automationState.lastUrl;
+    if (url != null) _url.text = url;
   }
 
   @override

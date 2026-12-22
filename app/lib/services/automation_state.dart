@@ -79,10 +79,15 @@ class Account {
 class AutomationState extends ChangeNotifier {
   static const _kAccounts = 'accounts_v1';
   static const _kActive = 'accounts_active';
+  static const _kLastUrl = 'accounts_last_url';
 
   final List<Account> _accounts = [];
   int _active = -1;
   AutomationClient? _client;
+  String? _lastUrl;
+
+  /// The most recent backend address an account was saved against.
+  String? get lastUrl => _lastUrl;
 
   List<Account> get accounts => List.unmodifiable(_accounts);
   Account? get active =>
@@ -140,10 +145,17 @@ class AutomationState extends ChangeNotifier {
       jsonEncode(_accounts.map((a) => a.toJson()).toList()),
     );
     await prefs.setInt(_kActive, _active);
+    // Outlives the accounts themselves, so signing back in after a session
+    // expires doesn't mean retyping the server address.
+    if (_accounts.isNotEmpty) {
+      _lastUrl = _accounts.first.url;
+      await prefs.setString(_kLastUrl, _lastUrl!);
+    }
   }
 
   Future<void> loadSaved() async {
     final prefs = await SharedPreferences.getInstance();
+    _lastUrl = prefs.getString(_kLastUrl);
     final raw = prefs.getString(_kAccounts);
     if (raw != null) {
       final list = jsonDecode(raw) as List;
@@ -154,6 +166,31 @@ class AutomationState extends ChangeNotifier {
     _active = prefs.getInt(_kActive) ?? (_accounts.isEmpty ? -1 : 0);
     if (_active >= _accounts.length) _active = _accounts.isEmpty ? -1 : 0;
     _rebuildClient();
+    notifyListeners();
+  }
+
+  /// Drops saved accounts whose token the server no longer accepts (JWTs last
+  /// 30 days), so the app lands on sign-in instead of showing an empty app
+  /// where every request 401s. Unreachable servers leave accounts untouched.
+  Future<void> dropRejectedAccounts() async {
+    final rejected = <String>{};
+    await Future.wait(
+      _accounts.map((a) async {
+        final c = AutomationClient(a.url, token: a.token);
+        try {
+          if (await c.tokenRejected()) rejected.add(a.key);
+        } finally {
+          c.dispose();
+        }
+      }),
+    );
+    if (rejected.isEmpty) return;
+    final activeKey = active?.key;
+    _accounts.removeWhere((a) => rejected.contains(a.key));
+    final idx = _accounts.indexWhere((a) => a.key == activeKey);
+    _active = idx >= 0 ? idx : (_accounts.isEmpty ? -1 : 0);
+    _rebuildClient();
+    await _persist();
     notifyListeners();
   }
 

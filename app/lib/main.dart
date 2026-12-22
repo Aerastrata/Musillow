@@ -58,6 +58,8 @@ Future<void> main() async {
   // Pick up a profile picture or name set on another device, without holding
   // up the first frame.
   unawaited(automationState.refreshProfile());
+  // Saved sessions expire after 30 days; sign out any the server now rejects.
+  unawaited(automationState.dropRejectedAccounts());
   runApp(const MusicApp());
 }
 

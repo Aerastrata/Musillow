@@ -391,6 +391,20 @@ class AutomationClient {
     return jsonDecode(r.body) as Map<String, dynamic>;
   }
 
+  /// Whether the backend positively rejects this client's token (expired or
+  /// for a user that no longer exists). Any other outcome — offline, timeout,
+  /// a 5xx — returns false, so a flaky connection never reads as a dead session.
+  Future<bool> tokenRejected() async {
+    try {
+      final r = await _http
+          .get(Uri.parse('$base/auth/me'), headers: _headers)
+          .timeout(const Duration(seconds: 10));
+      return r.statusCode == 401;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<Map<String, dynamic>> updateMe({
     String? username,
     String? email,
