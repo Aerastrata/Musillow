@@ -17,6 +17,15 @@
   <img alt="Navidrome" src="https://img.shields.io/badge/Navidrome-Subsonic-0b7ad1">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/01-home.jpg" alt="Home" width="23%">
+  <img src="docs/screenshots/02-now-playing.jpg" alt="Now playing" width="23%">
+  <img src="docs/screenshots/03-explore.jpg" alt="Explore" width="23%">
+  <img src="docs/screenshots/04-library.jpg" alt="Library" width="23%">
+</p>
+
+<p align="center"><sub><b>Home</b> · <b>Now playing</b> · <b>Explore</b> · <b>Library</b></sub></p>
+
 ## Your library, finally listening back
 
 You've put real care into your music collection. Musillow makes it feel alive.
@@ -141,7 +150,8 @@ Similar-artist data comes from [ListenBrainz](https://listenbrainz.org/), and
 charts and previews from Apple's public RSS feeds and iTunes Search API. Musillow
 is not affiliated with or endorsed by any of them. Fonts are used under their
 respective open licences (see `app/assets/fonts/LICENSES.md`). Only use Musillow
-with music you have the right to play.
+with music you have the right to play. Screenshots show album and chart artwork from the
+respective rights holders, used only to illustrate the app.
 
 ## License
 
